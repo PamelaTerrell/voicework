@@ -157,6 +157,17 @@ export default function Home() {
             <h2 id="media-heading">The Human Experience</h2>
             <p className="brand-copy">The Human Experience is the creative and editorial division of Stabile USA. It explores the stories, emotions, relationships, and moments that shape our lives. Through original storytelling and creative media, we seek to recognize the extraordinary within ordinary experiences.</p>
           </div>
+          <img
+            className="brand-art mb-8 sm:mb-10"
+            src="/images/human-experience-city-hero.webp"
+            srcSet="/images/human-experience-city-hero-small.webp 836w, /images/human-experience-city-hero.webp 1672w"
+            sizes="(max-width: 30rem) calc(100vw - 2rem), (max-width: 78rem) calc(100vw - 3rem), 75rem"
+            width={1672}
+            height={941}
+            alt="A nighttime cityscape with illuminated apartment windows showing everyday life, next to the words “Every life is a story. Every story reveals something about the world.”"
+            loading="lazy"
+            decoding="async"
+          />
           <article id="night-listener" className="night-listener-panel">
             <img
               className="brand-art"

@@ -48,6 +48,18 @@ describe("Stabile USA homepage", () => {
     expect(markup).toMatch(/<details class="story-disclosure">/);
   });
 
+  it("shows the original responsive Human Experience artwork before Night Listener", async () => {
+    const markup = await renderSite();
+    const image = markup.match(/<img[^>]*src="\/images\/human-experience-city-hero\.webp"[^>]*>/)?.[0] ?? "";
+    expect(image).toContain("/images/human-experience-city-hero-small.webp 836w");
+    expect(image).toContain("/images/human-experience-city-hero.webp 1672w");
+    expect(image).toContain('width="1672" height="941"');
+    expect(image).toContain('loading="lazy"');
+    expect(image).toMatch(/alt="[^"]*illuminated apartment windows/);
+    expect(markup.indexOf(image)).toBeGreaterThan(markup.indexOf('id="media-heading"'));
+    expect(markup.indexOf(image)).toBeLessThan(markup.indexOf('id="night-listener"'));
+  });
+
   it("defers the story form on the homepage and renders it for a legacy submission link", async () => {
     expect(await renderSite()).not.toContain('id="story-body"');
     const markup = await renderSite("/#submit-story");
