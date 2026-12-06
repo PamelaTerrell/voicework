@@ -17,7 +17,6 @@ type Episode = {
   isMembersOnly?: boolean;
   isFreeFullEpisode?: boolean;
   tags?: string[];
-  category?: string;
 };
 
 function stopOtherAudio(current: HTMLAudioElement) {
@@ -26,19 +25,8 @@ function stopOtherAudio(current: HTMLAudioElement) {
   });
 }
 
-function trackEvent(eventName: string, params: Record<string, unknown> = {}) {
-  window.gtag?.("event", eventName, {
-    site: "stabileusa",
-    page_name: "listen",
-    content_type: "episode",
-    page_location: window.location.pathname,
-    ...params,
-  });
-}
-
 function EpisodeCard({ episode }: { episode: Episode }) {
   const {
-    id,
     title,
     description,
     thumbnailSrc,
@@ -47,31 +35,13 @@ function EpisodeCard({ episode }: { episode: Episode }) {
     isMembersOnly = false,
     isFreeFullEpisode = false,
     tags = [],
-    category = "general",
   } = episode;
 
   const [loading, setLoading] = useState(false);
   const hasPublicAudio = Boolean(previewMp3 || previewWav);
 
-  function onPreviewPlay() {
-    trackEvent("preview_play", {
-      episode_id: id,
-      episode_title: title,
-      episode_category: category,
-      is_free_full_episode: isFreeFullEpisode,
-    });
-  }
-
   function onMembershipClick() {
     setLoading(true);
-
-    trackEvent("membership_signup_click", {
-      episode_id: id,
-      episode_title: title,
-      episode_category: category,
-      value: 4.99,
-      currency: "USD",
-    });
 
     window.location.href = "/join";
   }
@@ -206,7 +176,6 @@ function EpisodeCard({ episode }: { episode: Episode }) {
               className="mt-4 w-full"
               onPlay={(e) => {
                 stopOtherAudio(e.currentTarget);
-                onPreviewPlay();
               }}
             >
               {previewMp3 && (
@@ -360,7 +329,6 @@ export default function Listen() {
         "reflection",
         "relationships",
       ],
-      category: "free_story",
     },
     {
       id: "im-fine-ep6",
@@ -376,7 +344,6 @@ export default function Listen() {
         "relationships",
         "human behavior",
       ],
-      category: "members_story",
     },
     {
       id: "conversation-ep2",
@@ -392,7 +359,6 @@ export default function Listen() {
         "reflection",
         "relationships",
       ],
-      category: "night_story",
     },
     {
       id: "replays-ep1",
@@ -410,7 +376,6 @@ export default function Listen() {
         "reflection",
         "human behavior",
       ],
-      category: "human_behavior",
     },
   ];
 

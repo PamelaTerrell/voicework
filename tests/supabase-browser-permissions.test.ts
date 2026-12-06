@@ -180,9 +180,9 @@ describe("browser source contract", () => {
   });
 
   it("submits exactly the seven approved public story fields", () => {
-    const homeSource = readFileSync(resolve("src/pages/Home.tsx"), "utf8");
-    const insert = homeSource.match(/const story = \{([\s\S]*?)\};/);
-    expect(homeSource).toContain('.from("story_submissions").insert(story)');
+    const formSource = readFileSync(resolve("src/components/StorySubmissionForm.tsx"), "utf8");
+    const insert = formSource.match(/const story = \{([\s\S]*?)\};/);
+    expect(formSource).toContain('.from("story_submissions").insert(story)');
 
     expect(insert).not.toBeNull();
     const submittedColumns = [
@@ -195,14 +195,14 @@ describe("browser source contract", () => {
   });
 
   it("does not request returned rows or depend on browser SELECT permission", () => {
-    const homeSource = readFileSync(resolve("src/pages/Home.tsx"), "utf8");
-    const storyInsert = homeSource.match(
+    const formSource = readFileSync(resolve("src/components/StorySubmissionForm.tsx"), "utf8");
+    const storyInsert = formSource.match(
       /\.from\s*\(\s*["'`]story_submissions["'`]\s*\)([\s\S]*?);/,
     )?.[1];
 
     expect(storyInsert).toBeDefined();
     expect(storyInsert).toContain(".insert(");
     expect(storyInsert).not.toContain(".select(");
-    expect(homeSource).toContain("const { error } = await supabase");
+    expect(formSource).toContain("const { error } = await supabase");
   });
 });

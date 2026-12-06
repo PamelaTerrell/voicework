@@ -17,21 +17,6 @@ import {
 } from "@/lib/checkoutConfirmation";
 import { clearSensitiveBrowserUrl } from "@/lib/safeNavigation";
 
-type AnalyticsWindow = Window & {
-  gtag?: (...args: unknown[]) => void;
-};
-
-function trackEvent(eventName: string, params: Record<string, unknown> = {}) {
-  if (typeof window === "undefined") return;
-
-  (window as AnalyticsWindow).gtag?.("event", eventName, {
-    site: "stabileusa",
-    page_name: "thanks",
-    page_location: window.location.pathname,
-    ...params,
-  });
-}
-
 const COPY: Record<
   VerificationState,
   { eyebrow: string; title: string; description: string }
@@ -97,7 +82,6 @@ export default function Thanks() {
   const [email, setEmail] = useState("");
   const [sendingLink, setSendingLink] = useState(false);
   const [message, setMessage] = useState("");
-  const successTracked = useRef(false);
   const verifiedCheckout = useRef(false);
 
   useEffect(() => {
@@ -169,13 +153,6 @@ export default function Thanks() {
         if (isVerifiedCheckoutState(nextState)) {
           verifiedCheckout.current = true;
           setVerificationState(nextState);
-
-          if (!successTracked.current) {
-            successTracked.current = true;
-            trackEvent("checkout_verified", {
-              purchase_type: result.purchaseType,
-            });
-          }
           return;
         }
 

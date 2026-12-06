@@ -1,34 +1,41 @@
-import { useEffect } from "react";
 import { useLocation } from "react-router-dom";
 import { Analytics, type BeforeSendEvent } from "@vercel/analytics/react";
+import type { BeforeSendMiddleware } from "@vercel/speed-insights";
 import { SpeedInsights } from "@vercel/speed-insights/react";
-import { sanitizedPathname } from "@/lib/safeNavigation";
+import { publicAnalyticsUrl, safeAnalyticsReferrer } from "@/lib/analyticsPrivacy";
 
-function sanitizeAnalyticsEvent<T extends BeforeSendEvent>(event: T): T {
-  return { ...event, url: sanitizedPathname(event.url) };
+function filterPageView(event: BeforeSendEvent): BeforeSendEvent | null {
+  if (event.type !== "pageview") return null;
+
+  const origin = window.location.origin;
+  const url = publicAnalyticsUrl(event.url, origin);
+  if (!url || !safeAnalyticsReferrer(document.referrer, origin)) return null;
+
+  // The hosted script can append saved identity or group attribution to page views.
+  try {
+    if (window.localStorage.getItem("__va_attribution") !== null) return null;
+  } catch {
+    return null;
+  }
+
+  return { type: "pageview", url };
 }
+
+const filterVital: BeforeSendMiddleware = (event) => {
+  if (event.type !== "vital") return null;
+  const url = publicAnalyticsUrl(event.url, window.location.origin);
+  return url ? { type: "vital", url } : null;
+};
 
 export function SafeAnalytics() {
   const { pathname } = useLocation();
-
-  useEffect(() => {
-    if (["/auth/callback", "/thanks", "/contact-thanks"].includes(pathname)) return;
-
-    window.gtag?.("event", "page_view", {
-      page_path: pathname,
-      page_location: new URL(pathname, window.location.origin).href,
-    });
-  }, [pathname]);
+  if (!import.meta.env.PROD || typeof window === "undefined" ||
+      !publicAnalyticsUrl(pathname, window.location.origin)) return null;
 
   return (
     <>
-      <Analytics beforeSend={sanitizeAnalyticsEvent} />
-      <SpeedInsights
-        beforeSend={(event) => ({
-          ...event,
-          url: sanitizedPathname(event.url),
-        })}
-      />
+      <Analytics beforeSend={filterPageView} />
+      <SpeedInsights beforeSend={filterVital} />
     </>
   );
 }

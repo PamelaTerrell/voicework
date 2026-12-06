@@ -173,7 +173,7 @@ describe("Join page integration", () => {
     );
   });
 
-  it("suppresses only the header's signed-out auth form on Join", () => {
+  it("preserves dedicated Join sign-in and a shared link to the member library", () => {
     expect(shouldShowHeaderInlineAuth("/join")).toBe(false);
     expect(shouldShowHeaderInlineAuth("/join/")).toBe(false);
     expect(shouldShowHeaderInlineAuth("/")).toBe(true);
@@ -181,7 +181,7 @@ describe("Join page integration", () => {
     expect(shouldShowHeaderInlineAuth("/members")).toBe(true);
     expect(layoutSource).toContain("{showHeaderInlineAuth && (");
     expect(layoutSource).toContain("<Auth />");
-    expect(layoutSource).toContain("Unlock Membership");
+    expect(layoutSource).toContain('to="/members"');
   });
 
   it("preserves the authenticated subscription Checkout contract", () => {

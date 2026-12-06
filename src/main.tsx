@@ -1,5 +1,5 @@
 
-import React from "react";
+import { lazy, StrictMode } from "react";
 import ReactDOM from "react-dom/client";
 import {
   createBrowserRouter,
@@ -11,17 +11,16 @@ import {
 import "./index.css";
 
 import SiteLayout from "@/components/layout/SiteLayout";
-
 import Home from "@/pages/Home";
-import Listen from "@/pages/Listen";
-import Join from "@/pages/Join";
-import Contact from "@/pages/Contact";
-import ContactThanks from "@/pages/ContactThanks";
-import Thanks from "@/pages/Thanks";
-import Members from "@/pages/Members";
-import AuthCallback from "@/pages/AuthCallback";
 
-import Voice from "@/pages/Voice";
+const Listen = lazy(() => import("@/pages/Listen"));
+const Join = lazy(() => import("@/pages/Join"));
+const Voice = lazy(() => import("@/pages/Voice"));
+const Members = lazy(() => import("@/pages/Members"));
+const Contact = lazy(() => import("@/pages/Contact"));
+const ContactThanks = lazy(() => import("@/pages/ContactThanks"));
+const Thanks = lazy(() => import("@/pages/Thanks"));
+const AuthCallback = lazy(() => import("@/pages/AuthCallback"));
 
 const router = createBrowserRouter([
   {
@@ -66,7 +65,7 @@ const router = createBrowserRouter([
 ReactDOM.createRoot(
   document.getElementById("root")!
 ).render(
-  <React.StrictMode>
+  <StrictMode>
     <RouterProvider router={router} />
-  </React.StrictMode>
+  </StrictMode>
 );

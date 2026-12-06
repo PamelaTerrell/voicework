@@ -2,9 +2,7 @@ import {
   BrowserRouter as Router,
   Routes,
   Route,
-  useLocation,
 } from "react-router-dom";
-import { useEffect } from "react";
 
 import Home from "@/pages/Home";
 import Listen from "@/pages/Listen";
@@ -18,24 +16,9 @@ import AuthCallback from "@/pages/AuthCallback";
 
 import { SiteHeader } from "@/components/SiteHeader";
 
-function AnalyticsTracker() {
-  const location = useLocation();
-
-  useEffect(() => {
-    if (window.gtag) {
-      window.gtag("config", "G-FBR1LBB567", {
-        page_path: location.pathname,
-      });
-    }
-  }, [location]);
-
-  return null;
-}
-
 export default function App() {
   return (
     <Router>
-      <AnalyticsTracker />
 
       <div className="min-h-screen bg-background text-foreground">
         <SiteHeader />

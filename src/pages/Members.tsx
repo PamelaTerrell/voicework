@@ -190,31 +190,6 @@ function stopOtherAudio(current: HTMLAudioElement) {
   });
 }
 
-function trackEvent(
-  eventName: string,
-  params: Record<string, unknown> = {},
-) {
-  if (typeof window === "undefined") return;
-
-  const analyticsWindow = window as Window & {
-    gtag?: (
-      command: "event",
-      eventName: string,
-      params: Record<string, unknown>,
-    ) => void;
-  };
-
-  if (typeof analyticsWindow.gtag === "function") {
-    analyticsWindow.gtag("event", eventName, {
-      site: "stabileusa",
-      page_name: "members",
-      content_type: "episode",
-      page_location: window.location.pathname,
-      ...params,
-    });
-  }
-}
-
 function formatDate(timestamp?: number | null) {
   if (!timestamp) return null;
 
@@ -473,7 +448,6 @@ export default function Members() {
   async function prepareSignedAudio(
     selectedId = episodeId,
     accessToken?: string,
-    subscriberAtRequest = isSubscriber,
   ) {
     const request = playbackRequests.current.begin();
     setStatus("");
@@ -533,18 +507,6 @@ export default function Members() {
         requestId: request.requestId,
         signedUrl: result.url,
       });
-
-      const loadedEpisode = EPISODES.find(
-        (episode) => episode.id === selectedId,
-      );
-      if (loadedEpisode) {
-        trackEvent("member_episode_load", {
-          episode_id: selectedId,
-          episode_title: loadedEpisode.title,
-          is_subscriber: subscriberAtRequest,
-          is_free_episode: isFreeEpisode(selectedId),
-        });
-      }
     } catch (error) {
       if (!playbackRequests.current.isCurrent(request.requestId)) {
         return;
@@ -620,10 +582,6 @@ export default function Members() {
           : effectiveDate
             ? `Your cancellation is scheduled. Access continues through ${effectiveDate}.`
             : "Your cancellation is scheduled.",
-      );
-
-      trackEvent(
-        "member_cancel_membership",
       );
 
       playbackRequests.current.abortCurrent();
@@ -711,7 +669,7 @@ export default function Members() {
 
         if (!token || !isCurrent()) return;
 
-        const hasMembership = await checkMemberAccess(token, isCurrent);
+        await checkMemberAccess(token, isCurrent);
         if (
           !isCurrent() ||
           selectionVersion.current !== setupSelectionVersion ||
@@ -720,7 +678,7 @@ export default function Members() {
           return;
         }
 
-        await prepareSignedAudio(setupEpisodeId, token, hasMembership);
+        await prepareSignedAudio(setupEpisodeId, token);
       })();
       return;
     }
@@ -792,22 +750,6 @@ export default function Members() {
       void prepareSignedAudio(id);
     }
     moveToPlayer();
-
-    const nextEpisode =
-      EPISODES.find(
-        (episode) => episode.id === id,
-      );
-
-    trackEvent(
-      "member_episode_select",
-      {
-        episode_id: id,
-        episode_title:
-          nextEpisode?.title,
-        is_free_episode:
-          isFreeEpisode(id),
-      },
-    );
   }
 
   async function handlePlay() {
@@ -1361,16 +1303,6 @@ export default function Members() {
                             episodeId: playback.episodeId,
                             requestId,
                           });
-
-                          trackEvent(
-                            "member_episode_play",
-                            {
-                              episode_id:
-                                playback.episodeId,
-                              episode_title:
-                                playbackEpisode.title,
-                            },
-                          );
                         }}
                         onPause={() => {
                           if (playback.requestId === null) return;

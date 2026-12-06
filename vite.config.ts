@@ -25,6 +25,23 @@ const publicPages = [
   },
 ];
 
+const nightListenerArtwork = {
+  url: "https://www.stabileusa.com/images/night-listener-brand.png",
+  alt: "Night Listener artwork with headphones, an open book, and a lantern by a moonlit window",
+};
+
+const nightListenerSeries = {
+  "@context": "https://schema.org",
+  "@type": "PodcastSeries",
+  name: "Night Listener",
+  url: "https://www.stabileusa.com/listen",
+  description: "Original story-driven audio about memory, relationships, private emotions, and human behavior.",
+  author: { "@type": "Person", name: "Pamela J. Terrell" },
+  creator: { "@type": "Person", name: "Pamela J. Terrell" },
+  publisher: { "@id": "https://www.stabileusa.com/#organization" },
+  inLanguage: "en-US",
+};
+
 function routeMetadata(): Plugin {
   return {
     name: "stabile-route-metadata",
@@ -41,12 +58,22 @@ function routeMetadata(): Plugin {
         for (const { route, title, description } of publicPages) {
           const url = `https://www.stabileusa.com/${route}`;
           const pageTitle = `${title} | Stabile USA`;
-          const html = index.source
+          let html = index.source
             .replace(/<title>[\s\S]*?<\/title>/, `<title>${pageTitle}</title>`)
             .replace(/(name="description"\s+content=")[^"]*/, `$1${description}`)
             .replace(/((?:property="og:title"|name="twitter:title")\s+content=")[^"]*/g, `$1${pageTitle}`)
             .replace(/((?:property="og:description"|name="twitter:description")\s+content=")[^"]*/g, `$1${description}`)
             .replace(/((?:rel="canonical"|property="og:url")\s+(?:href|content)=")[^"]*/g, `$1${url}`);
+
+          if (route === "listen" || route === "join") {
+            html = html
+              .replace(/((?:property="og:image(?::secure_url)?"|name="twitter:image")\s+content=")[^"]*/g, `$1${nightListenerArtwork.url}`)
+              .replace(/((?:property="og:image:alt"|name="twitter:image:alt")\s+content=")[^"]*/g, `$1${nightListenerArtwork.alt}`);
+          }
+
+          if (route === "listen") {
+            html = html.replace("</head>", `  <script type="application/ld+json">${JSON.stringify(nightListenerSeries)}</script>\n  </head>`);
+          }
 
           this.emitFile({ type: "asset", fileName: `${route}.html`, source: html });
         }

@@ -192,10 +192,11 @@ describe("Members page playback integration", () => {
     expect(prepareSource).not.toContain("episodeIsFree");
   });
 
-  it("owns load and play analytics by the exact playback episode", () => {
-    expect(prepareSource).toContain("episode_id: selectedId");
-    expect(source).toContain("episode_id:\n                                playback.episodeId");
+  it("keeps episode and signed URL details in playback without listening analytics", () => {
+    expect(prepareSource).toMatch(/type: "ready",\s*episodeId: selectedId,\s*requestId: request.requestId,\s*signedUrl: result.url/);
+    expect(source).toMatch(/type: "playing",\s*episodeId: playback.episodeId,/);
     expect(source).toContain("playbackEpisode.title");
+    expect(source).not.toMatch(/\b(?:trackEvent|gtag)\b|@vercel\/analytics/);
     expect(source).not.toContain("signed_url:");
     expect(source).not.toContain("audio_url:");
   });
